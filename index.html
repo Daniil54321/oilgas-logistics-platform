@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>НефтеГаз Логистика | Вахтовый персонал</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9f0f5 0%, #d4dfe8 100%);
+            min-height: 100vh;
+            padding: 24px 16px;
+        }
+
+        /* Главный контейнер */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(0px);
+            border-radius: 48px 48px 40px 40px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.25);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* Хедер с брендингом */
+        .header {
+            background: #0b2b3b;
+            padding: 24px 32px;
+            color: white;
+            border-bottom: 4px solid #ffb347;
+        }
+        .header h1 {
+            font-size: 1.9rem;
+            letter-spacing: -0.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .header h1 small {
+            font-size: 0.9rem;
+            font-weight: 400;
+            background: #1f4e62;
+            padding: 4px 12px;
+            border-radius: 40px;
+        }
+        .sub {
+            margin-top: 8px;
+            opacity: 0.8;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .offline-badge {
+            background: #2c5a2e;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* основная сетка */
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            padding: 32px;
+        }
+
+        /* левая панель — сотрудники */
+        .workers-panel {
+            flex: 2;
+            min-width: 280px;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            padding: 20px;
+        }
+        .workers-panel h2 {
+            font-size: 1.6rem;
+            border-left: 6px solid #ffb347;
+            padding-left: 18px;
+            margin-bottom: 20px;
+            color: #1e3a3f;
+        }
+        .worker-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .worker-card {
+            background: #f9fbfd;
+            border-radius: 28px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            transition: all 0.2s;
+            border: 1px solid #e2edf2;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .worker-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .worker-avatar {
+            width: 48px;
+            height: 48px;
+            background: #2c5a6e;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .worker-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #0c2d38;
+        }
+        .worker-role {
+            font-size: 0.75rem;
+            background: #eef3f7;
+            padding: 2px 8px;
+            border-radius: 20px;
+            color: #2c5a6e;
+        }
+        .status-select {
+            background: white;
+            border-radius: 40px;
+            border: 1px solid #cbdbe2;
+            padding: 8px 16px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .status-select.status-kust {
+            background: #f5e6d3;
+            border-color: #e6a017;
+            color: #9b5e00;
+        }
+        .status-select.status-pereval {
+            background: #d9eef5;
+            border-color: #2c8faf;
+            color: #0a5e7a;
+        }
+        .status-select.status-home {
+            background: #dff0e0;
+            border-color: #328a3a;
+            color: #1a6320;
+        }
+
+        /* правая панель — логистика и чат */
+        .right-panel {
+            flex: 3;
+            min-width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+        .logistics-card, .chat-card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            padding: 20px;
+        }
+        .logistics-card h3, .chat-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1f4e62;
+        }
+        .log-summary {
+            background: #f0f4f8;
+            border-radius: 28px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        .stat-badge {
+            display: inline-block;
+            background: #ffb34720;
+            padding: 6px 12px;
+            border-radius: 30px;
+            margin: 4px 6px 4px 0;
+            font-weight: 500;
+        }
+        .message-area {
+            background: #f7fafc;
+            border-radius: 24px;
+            padding: 12px;
+            height: 280px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+            border: 1px solid #e2edf2;
+        }
+        .message-bubble {
+            background: white;
+            border-radius: 24px;
+            padding: 10px 16px;
+            border-left: 4px solid #ffb347;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .message-name {
+            font-weight: 800;
+            font-size: 0.8rem;
+            color: #ff8c2e;
+        }
+        .message-text {
+            margin-top: 4px;
+            word-break: break-word;
+        }
+        .message-time {
+            font-size: 0.65rem;
+            color: gray;
+            text-align: right;
+        }
+        .chat-input-area {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .chat-input-area input {
+            flex: 3;
+            padding: 14px 18px;
+            border-radius: 50px;
+            border: 1px solid #cbdbe2;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.1s;
+        }
+        .chat-input-area button {
+            background: #1f4e62;
+            border: none;
+            padding: 0 26px;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .chat-input-area button:hover {
+            background: #ffb347;
+            color: #1f3b44;
+        }
+        .sync-note {
+            margin-top: 12px;
+            font-size: 0.7rem;
+            text-align: center;
+            color: #6c8b9b;
+        }
+        footer {
+            background: #eef2f5;
+            padding: 18px 32px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #2c5a6e;
+            border-top: 1px solid #cfdfe8;
+        }
+        @media (max-width: 800px) {
+            .dashboard { padding: 20px; }
+            .worker-card { flex-direction: column; align-items: stretch; }
+        }
+        button:active { transform: scale(0.97); }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1>
+            🛢️ НефтеГаз Логистик 
+            <small>вахтовый персонал</small>
+        </h1>
+        <div class="sub">
+            <span>📡 Платформа для коммуникации и логистики | Работает офлайн</span>
+            <span class="offline-badge">💾 100% офлайн · данные в браузере</span>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <!-- Левая панель: список сотрудников -->
+        <div class="workers-panel">
+            <h2>👥 Работники вахты</h2>
+            <div class="worker-list" id="workerListContainer"></div>
+            <div class="sync-note" style="margin-top: 16px;">
+                🔄 Статус сохраняется локально. Обновляется для чата и отчёта логистики.
+            </div>
+        </div>
+
+        <!-- Правая панель: Логистика + Чат -->
+        <div class="right-panel">
+            <div class="logistics-card">
+                <h3>🚛 Логистика & перевозки</h3>
+                <div class="log-summary" id="logisticsSummary">
+                    <!-- динамическое заполнение -->
+                </div>
+                <div id="transportDetails" style="font-size:0.9rem; color:#3b5c6e;">
+                    <span>📍 Автоматическое распределение транспорта по статусам:</span>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>🚌 На кусте ➜ рейс до базы в 19:00</li>
+                        <li>⛰️ На перевахте ➜ вертолётное окно</li>
+                        <li>🏠 Дома ➜ подготовка к следующей вахте</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="chat-card">
+                <h3>💬 Общий чат (офлайн-мессенджер)</h3>
+                <div class="message-area" id="chatMessagesArea">
+                    <!-- сообщения -->
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" placeholder="Напишите сообщение... (сохранится локально)">
+                    <button id="sendMsgBtn">📨 Отправить</button>
+                </div>
+                <div class="sync-note">
+                    ✨ Все сообщения и статусы живут в вашем браузере. Имитация сервера через localStorage.
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        ⚙️ ИНСТИТУТ НЕФТИ И ГАЗА ИМ М.С. ГУЦЕРИЕВА | Команда: Давыдов, Гришанович, Семериков, Гусев, Владимиров, Абдулхакимов
+    </footer>
+</div>
+
+<script>
+    // ----------------------------- МОДЕЛЬ ДАННЫХ (офлайн, localStorage) -------------------------
+    // База сотрудников (вахтовики)
+    const WORKERS_BASE = [
+        { id: "w1", name: "Давыдов Вадим", role: "Лидер смены", avatarInitials: "ДВ" },
+        { id: "w2", name: "Семериков Михаил", role: "Программист", avatarInitials: "СМ" },
+        { id: "w3", name: "Гришанович Даниил", role: "Графический дизайнер", avatarInitials: "ГД" },
+        { id: "w4", name: "Владимиров Михаил", role: "UI/UX дизайнер", avatarInitials: "ВМ" },
+        { id: "w5", name: "Гусев Дмитрий", role: "Аналитик", avatarInitials: "ГДм" },
+        { id: "w6", name: "Абдулхакимов Кобулжон", role: "Тестировщик", avatarInitials: "АК" },
+        { id: "w7", name: "Михайлов Тимур", role: "Водитель-экспедитор", avatarInitials: "МТ" }   // добавим для полноты
+    ];
+
+    // Статусы: "kust" (на кусте), "pereval" (на перевахте), "home" (дома)
+    const STATUS_OPTIONS = {
+        kust: { label: "🛢️ На кусте", class: "status-kust", logisticInfo: "Требуется автобус на 19:00" },
+        pereval: { label: "⛰️ На перевахте", class: "status-pereval", logisticInfo: "Вертолётная площадка" },
+        home: { label: "🏠 Дома", class: "status-home", logisticInfo: "Ожидание вахты" }
+    };
+
+    // Ключи localStorage
+    const STORAGE_STATUS_KEY = "oilgas_worker_statuses";
+    const STORAGE_CHAT_KEY = "oilgas_chat_messages";
+
+    // Функция для получения текущих статусов (объект { workerId: statusKey })
+    function getStoredStatuses() {
+        const stored = localStorage.getItem(STORAGE_STATUS_KEY);
+        if (stored) {
+            return JSON.parse(stored);
+        }
+        // дефолтные значения: первые трое на кусте, следующие двое на перевахте, остальные дома
+        const defaultStatus = {};
+        WORKERS_BASE.forEach((w, idx) => {
+            if (idx < 3) defaultStatus[w.id] = "kust";
+            else if (idx < 5) defaultStatus[w.id] = "pereval";
+            else defaultStatus[w.id] = "home";
+        });
+        localStorage.setItem(STORAGE_STATUS_KEY, JSON.stringify(defaultStatus));
+        return defaultStatus;
+    }
+
+    // сохранить статусы
+    function saveStatuses(statusObj) {
+        localStorage.setItem(STORAGE_STATUS_KEY, JSON.stringify(statusObj));
+    }
+
+    // работа с чатом
+    function getChatMessages() {
+        const stored = localStorage.getItem(STORAGE_CHAT_KEY);
+        if (stored) return JSON.parse(stored);
+        const defaultMessages = [
+            { id: "m1", sender: "Система", text: "Добро пожаловать! Платформа работает офлайн. Статусы синхронизируются.", timestamp: Date.now() - 3600000 }
+        ];
+        localStorage.setItem(STORAGE_CHAT_KEY, JSON.stringify(defaultMessages));
+        return defaultMessages;
+    }
+
+    function saveChatMessages(messages) {
+        localStorage.setItem(STORAGE_CHAT_KEY, JSON.stringify(messages));
+    }
+
+    function addChatMessage(senderName, messageText) {
+        if (!messageText.trim()) return false;
+        const messages = getChatMessages();
+        const newMsg = {
+            id: "msg_" + Date.now() + "_" + Math.random().toString(36).substr(2, 6),
+            sender: senderName,
+            text: messageText.trim(),
+            timestamp: Date.now()
+        };
+        messages.push(newMsg);
+        // Ограничим последними 150 сообщениями
+        while (messages.length > 150) messages.shift();
+        saveChatMessages(messages);
+        return true;
+    }
+
+    // ------------------------ Отрисовка интерфейса ---------------------------------
+    let currentStatuses = getStoredStatuses();  // { workerId: 'kust'... }
+
+    // рендер списка сотрудников
+    function renderWorkerList() {
+        const container = document.getElementById("workerListContainer");
+        if (!container) return;
+        container.innerHTML = "";
+        WORKERS_BASE.forEach(worker => {
+            const currentStatusKey = currentStatuses[worker.id] || "home";
+            const statusObj = STATUS_OPTIONS[currentStatusKey];
+            const card = document.createElement("div");
+            card.className = "worker-card";
+            card.innerHTML = `
+                <div class="worker-info">
+                    <div class="worker-avatar">${worker.avatarInitials}</div>
+                    <div>
+                        <div class="worker-name">${worker.name}</div>
+                        <div class="worker-role">${worker.role}</div>
+                    </div>
+                </div>
+                <select class="status-select ${statusObj.class}" data-id="${worker.id}">
+                    <option value="kust" ${currentStatusKey === "kust" ? "selected" : ""}>🛢️ На кусте</option>
+                    <option value="pereval" ${currentStatusKey === "pereval" ? "selected" : ""}>⛰️ На перевахте</option>
+                    <option value="home" ${currentStatusKey === "home" ? "selected" : ""}>🏠 Дома</option>
+                </select>
+            `;
+            const selectEl = card.querySelector("select");
+            selectEl.addEventListener("change", (e) => {
+                const newStatus = e.target.value;
+                const workerId = selectEl.getAttribute("data-id");
+                currentStatuses[workerId] = newStatus;
+                saveStatuses(currentStatuses);
+                // обновляем стиль селекта
+                const newClass = STATUS_OPTIONS[newStatus].class;
+                selectEl.className = `status-select ${newClass}`;
+                // обновляем сводку логистики и системное сообщение в чате об изменении статуса (важно для вахты)
+                const workerName = WORKERS_BASE.find(w => w.id === workerId)?.name || "Сотрудник";
+                addChatMessage("📢 Система", `${workerName} изменил статус на ${STATUS_OPTIONS[newStatus].label}`);
+                renderLogisticsSummary();
+                renderChatMessages();    // обновляем чат чтобы показать системное сообщение
+            });
+            container.appendChild(card);
+        });
+    }
+
+    // логистическая аналитика на основе статусов
+    function renderLogisticsSummary() {
+        const summaryDiv = document.getElementById("logisticsSummary");
+        if (!summaryDiv) return;
+        let countKust = 0, countPereval = 0, countHome = 0;
+        WORKERS_BASE.forEach(w => {
+            const st = currentStatuses[w.id] || "home";
+            if (st === "kust") countKust++;
+            else if (st === "pereval") countPereval++;
+            else countHome++;
+        });
+        const total = WORKERS_BASE.length;
+        let needTransportMsg = "";
+        if (countKust > 2) needTransportMsg = "🚍 Срочно! Требуется дополнительный автобус на куст.";
+        else if (countKust > 0) needTransportMsg = "🚐 Автобус запланирован.";
+        else needTransportMsg = "✅ Нет активных сотрудников на кусте.";
+
+        summaryDiv.innerHTML = `
+            <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between;">
+                <div><span class="stat-badge">🛢️ На кусте: ${countKust}</span></div>
+                <div><span class="stat-badge">⛰️ На перевахте: ${countPereval}</span></div>
+                <div><span class="stat-badge">🏠 Дома: ${countHome}</span></div>
+                <div><span class="stat-badge">👥 Всего: ${total}</span></div>
+            </div>
+            <div style="margin-top: 12px; background:#e7f0f5; padding: 10px; border-radius: 28px;">
+                <strong>📋 Логистический отчёт:</strong> ${needTransportMsg} 
+                <br><span style="font-size:0.75rem;">* Cтатус "На перевахте" — готовность к вертолёту. "Дома" — следующий заезд.</span>
+            </div>
+        `;
+    }
+
+    // отрисовка чата
+    function renderChatMessages() {
+        const container = document.getElementById("chatMessagesArea");
+        if (!container) return;
+        const messages = getChatMessages();
+        container.innerHTML = "";
+        if (messages.length === 0) {
+            container.innerHTML = "<div class='message-bubble'>Нет сообщений. Напишите что-нибудь!</div>";
+            return;
+        }
+        // показать последние 30 сообщений
+        const recentMessages = messages.slice(-30);
+        recentMessages.forEach(msg => {
+            const bubble = document.createElement("div");
+            bubble.className = "message-bubble";
+            const timeStr = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute:'2-digit' });
+            bubble.innerHTML = `
+                <div class="message-name">${escapeHtml(msg.sender)} <span style="font-weight:normal; font-size:0.65rem;">${timeStr}</span></div>
+                <div class="message-text">${escapeHtml(msg.text)}</div>
+            `;
+            container.appendChild(bubble);
+        });
+        container.scrollTop = container.scrollHeight;
+    }
+
+    // простой escape для XSS
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // отправка сообщения от "активного пользователя" — симулируем, что любой член команды пишет
+    // Для демонстрации: выпадающий список отправителя можно было бы, но по заданию — просто текущий пользователь "Работник вахты"
+    // для реализма добавим выбор из списка сотрудников, но в презентации удобно: сделаем селектор отправителя?
+    // Улучшим: будет выпадающий список имени отправителя (имитация реальной коммуникации)
+    let currentSenderId = "w1"; // по умолчанию Давыдов
+    function initChatSenderSelector() {
+        const chatCard = document.querySelector(".chat-card");
+        if (!chatCard) return;
+        const existingSelector = document.getElementById("dynamicSenderSelect");
+        if (!existingSelector) {
+            const selectorDiv = document.createElement("div");
+            selectorDiv.style.marginBottom = "8px";
+            selectorDiv.innerHTML = `<label style="font-size:0.75rem;">👤 Отправить как: </label>
+            <select id="chatSenderSelect" style="padding:4px 12px; border-radius:20px; border:1px solid #ccc; margin-left:6px;">
+                ${WORKERS_BASE.map(w => `<option value="${w.id}" ${w.id === "w1" ? "selected" : ""}>${w.name}</option>`).join('')}
+            </select>`;
+            const inputArea = document.querySelector(".chat-input-area");
+            if (inputArea) {
+                chatCard.insertBefore(selectorDiv, inputArea);
+                document.getElementById("chatSenderSelect").addEventListener("change", (e) => {
+                    currentSenderId = e.target.value;
+                });
+            }
+        }
+    }
+
+    function sendMessageFromSelected() {
+        const inputEl = document.getElementById("chatInput");
+        const msgText = inputEl.value;
+        if (!msgText.trim()) return;
+        const selectedWorker = WORKERS_BASE.find(w => w.id === currentSenderId);
+        const senderName = selectedWorker ? selectedWorker.name : "Аноним";
+        const success = addChatMessage(senderName, msgText);
+        if (success) {
+            inputEl.value = "";
+            renderChatMessages();
+            // автоматически обновляем логистику (хотя логистика не зависит от чата, но пусть синхр.)
+            renderLogisticsSummary();
+        } else {
+            alert("Не удалось отправить пустое сообщение");
+        }
+    }
+
+    // инициализация всех событий и первичный рендер
+    function initApp() {
+        renderWorkerList();
+        renderLogisticsSummary();
+        renderChatMessages();
+        initChatSenderSelector();
+
+        const sendBtn = document.getElementById("sendMsgBtn");
+        if (sendBtn) sendBtn.addEventListener("click", sendMessageFromSelected);
+        const chatInput = document.getElementById("chatInput");
+        if (chatInput) {
+            chatInput.addEventListener("keypress", (e) => {
+                if (e.key === "Enter") sendMessageFromSelected();
+            });
+        }
+        // подписываемся на изменение localStorage, если потребуется офлайн-синхронизация между вкладками (доп. плюс)
+        window.addEventListener("storage", (e) => {
+            if (e.key === STORAGE_STATUS_KEY) {
+                currentStatuses = getStoredStatuses();
+                renderWorkerList();
+                renderLogisticsSummary();
+            }
+            if (e.key === STORAGE_CHAT_KEY) {
+                renderChatMessages();
+            }
+        });
+    }
+
+    initApp();
+</script>
+</body>
+</html>
